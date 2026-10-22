@@ -1,0 +1,44 @@
+node_modules/
+dist/
+.env*
+!.env.example
+*.log
+coverage/
+# App state and credentials belong outside this repository.
+auth.json
+host.json
+credentials*.json
+.state/
+
+# Private library and portable personal exports
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.guide.zip
+
+# Disposable browser captures; curated evidence is in qa/evidence.
+qa/artifacts/
+
+# Private runtime state and review artifacts are never public source.
+.env
+.env.*
+!.env.example
+*.log
+*.sqlite*
+*.db
+*.db-*
+*.jsonl
+*.pem
+*.key
+auth.json
+credentials*.json
+initial-login.txt
+.state/
+private/
+qa/evidence/
+docs/qa/
+docs/screenshots/
+
+# Also ignore dependency links used by isolated verification.
+node_modules
+.venv

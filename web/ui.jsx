@@ -1,0 +1,11 @@
+import React,{useEffect,useRef,useId} from 'react';
+import {XIcon,ArrowUpRightIcon,CheckCircleIcon,WarningCircleIcon} from '@phosphor-icons/react';
+export function IconButton({label,children,...props}){return <button className="icon-button" type="button" aria-label={label} title={label} {...props}>{children}</button>;}
+export function Modal({title,children,onClose,wide=false}){
+  const titleId=useId();const ref=useRef();useEffect(()=>{const dialog=ref.current;dialog.showModal();return()=>dialog.close();},[]);
+  return <dialog ref={ref} aria-labelledby={titleId} className={`modal ${wide?'modal-wide':''}`} onCancel={event=>{event.preventDefault();onClose();}} onClick={event=>{if(event.target===event.currentTarget)onClose();}}><div className="modal-inner"><div className="modal-heading"><h2 id={titleId}>{title}</h2><IconButton label="Close dialog" onClick={onClose}><XIcon size={21}/></IconButton></div>{children}</div></dialog>;
+}
+export function Sources({sources,onClose}){return <Modal title="Follow the evidence" onClose={onClose} wide><p className="muted">References travel with your guide. These excerpts are summaries; open the original source for its full context.</p><div className="source-list">{sources.map(source=><article className="source-card" key={source.id}><span className="eyebrow">{source.kind==='web'?'Web source':'Supplied material'}{source.checkedAt?` · checked ${source.checkedAt}`:''}</span><h3>{source.title}</h3><p>{source.excerpt||'No source summary was included.'}</p>{source.kind==='web'?<a href={source.locator} target="_blank" rel="noopener noreferrer">Open source <ArrowUpRightIcon/></a>:<span className="muted">Attachment reference: {source.locator}</span>}</article>)}</div></Modal>;}
+export function Empty({icon:Icon,title,children,action}){return <div className="empty-state">{Icon&&<Icon size={34} weight="light"/>}<h2>{title}</h2><p>{children}</p>{action}</div>;}
+export function Notice({children,error=false}){return <div role={error?'alert':undefined} className={`notice ${error?'notice-error':''}`}>{error?<WarningCircleIcon size={21}/>:<CheckCircleIcon size={21}/>}<div>{children}</div></div>;}
+export function Spinner({label='Working…'}){return <span className="working"><span className="spinner"/>{label}</span>;}
