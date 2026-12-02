@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {mkdtemp,rm,lstat,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -14,6 +15,9 @@ async function enroll(access){const res=response(),pair=access.pair(request(),re
 
 test('only the approved browser can create the sole owner; cookies are secure and state has no plaintext secrets',async t=>{
   const {access,directory}=await fixture(t),res=response();const a=access.pair(request(),res),req=request(res.cookies.split(';')[0]);
+  const pairingSecret = req.headers.cookie.split('=')[1];
+  const digest = value => createHash('sha256').update(value).digest('hex');
+  assert.equal(access.db.prepare('SELECT hash FROM pairings').get().hash, digest(pairingSecret));
   await assert.rejects(access.setup(req,response(),password),{code:'access_pair_required'});
   assert.throws(()=>access.approve('00000000'));
   access.approve(a.code);await assert.rejects(access.setup(request(),response(),password),{code:'access_pair_required'});
@@ -24,7 +28,8 @@ test('only the approved browser can create the sole owner; cookies are secure an
   await assert.rejects(access.setup(req,response(),password),{code:'access_setup_closed'});
   assert.equal((await lstat(join(directory,'access.sqlite'))).mode&0o077,0);
   const bytes=await readFile(join(directory,'access.sqlite'));assert.equal(bytes.includes(Buffer.from(password)),false);
-  assert.equal(access.db.prepare('SELECT hash FROM sessions').get().hash.length,64);
+  const sessionSecret = session(res).split('=')[1];
+  assert.equal(access.db.prepare('SELECT hash FROM sessions').get().hash, digest(sessionSecret));
 });
 
 test('sessions survive restart, expire, revoke on logout and rotate with a changed passphrase',async t=>{
